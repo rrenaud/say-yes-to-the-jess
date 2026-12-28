@@ -77,8 +77,20 @@ body {
   padding: 26px 18px 72px;
 }
 h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.015em; }
-h2 { font-size: 19px; margin: 30px 0 6px; letter-spacing: -0.01em; }
-h3 { font-size: 14.5px; margin: 0 0 6px; }
+h2 { font-size: 19px; margin: 30px 0 6px; letter-spacing: -0.01em; scroll-margin-top: 64px; }
+h3 { font-size: 14.5px; margin: 0 0 6px; scroll-margin-top: 64px; }
+.anchor-link {
+  color: var(--mut);
+  text-decoration: none;
+  margin-left: 6px;
+  font-weight: 500;
+  opacity: 0.35;
+  transition: opacity 0.12s, color 0.12s;
+}
+h2:hover .anchor-link, h3:hover .anchor-link, .anchor-link:hover, .anchor-link:focus {
+  opacity: 1;
+  color: var(--c-all);
+}
 .lede { color: var(--ink2); font-size: 15.5px; margin: 0 0 18px; max-width: 82ch; }
 .sub { color: var(--ink2); font-size: 13px; margin: 0 0 10px; max-width: 82ch; }
 .box {
@@ -460,16 +472,16 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </div>
   </div>
 
-  <h2>1. Marginal value per berry (1 → 11) &amp; Quality vs Quantity tradeoff</h2>
+  <h2 id="marginal-and-tradeoff">1. Marginal value per berry (1 → 11) &amp; Quality vs Quantity tradeoff<a class="anchor-link" href="#marginal-and-tradeoff">#</a></h2>
   <p class="sub">
     Top: held-out <a id="model-star" href="#model-footnote" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--mut);cursor:help;">KQuity's preferred model*</a> <code>ΔWP</code> with 95% CI whiskers across <b id="meta-games">34,892</b> Twilight games.
-    Below: <b>Cumulative Win% (0 → 11)</b> followed by the <b>Quality vs Quantity scatter (7 → 11)</b> showing how fewer berries in hard holes beats more berries in easy holes.
+    Below: <b>Win% by berry count (0 → 11)</b> followed by the <b>Quality vs Quantity scatter (7 → 11)</b> showing how fewer berries in hard holes beats more berries in easy holes.
   </p>
 
   <div class="charts-stack">
     <div class="box">
       <div class="chart-head">
-        <h3>Marginal win% gained on berry #k — by filling strategy (95% CI)</h3>
+        <h3 id="marginal-berry-value">Marginal win% gained on berry #k — by filling strategy (95% CI)<a class="anchor-link" href="#marginal-berry-value">#</a></h3>
         <label class="toggle-pill"><input type="checkbox" id="toggle-berry12"> Include #12</label>
       </div>
       <div class="legend" id="marginal-legend" style="font-size:14.5px;font-weight:600;gap:18px;margin:6px 0 12px;color:var(--ink);"></div>
@@ -478,7 +490,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
 
     <div class="box">
       <div class="chart-head">
-        <h3>Cumulative Win% by berry count (0 → 11)</h3>
+        <h3 id="win-pct-by-count">Win% by berry count (0 → 11)<a class="anchor-link" href="#win-pct-by-count">#</a></h3>
       </div>
       <div class="legend" id="cum-legend"></div>
       <div class="svg-wrap" id="cum-svg"></div>
@@ -487,7 +499,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
 
     <div class="box">
       <div class="chart-head">
-        <h3 id="qq-title">Quality vs Quantity scatter</h3>
+        <h3 id="quality-vs-quantity"><span id="qq-title">Quality vs Quantity scatter</span><a class="anchor-link" href="#quality-vs-quantity">#</a></h3>
         <div class="btn-row" style="align-items:center;gap:10px;">
           <span class="tb-group" style="gap:6px;" title="Hide rare/weird hole configurations below this share of games at the same berry count">
             <span class="tb-label">Min typicality</span>
@@ -503,18 +515,18 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </div>
   </div>
 
-  <h2>2. Good vs bad holes &amp; nested hole combos</h2>
+  <h2 id="holes-and-combos">2. Good vs bad holes &amp; nested hole combos<a class="anchor-link" href="#holes-and-combos">#</a></h2>
   <p class="sub">
     Each hole's win% impact when left empty (with 95% CI), followed by the nested hardest-hole tree (1 → 2 → 3 open holes) and flat 2-hole / 3-hole rankings.
   </p>
 
   <div class="box">
-    <h3>Good vs bad holes when left empty (k = 8..11, 95% CI)</h3>
+    <h3 id="good-vs-bad-holes">Good vs bad holes when left empty (k = 8..11, 95% CI)<a class="anchor-link" href="#good-vs-bad-holes">#</a></h3>
     <p class="sub" style="font-size:11.5px;margin:0 0 6px;">Mean win% difference when a hole is empty vs filled at the same raw berry count.</p>
     <div class="svg-wrap" id="hole-forest-svg"></div>
   </div>
 
-  <div class="box" style="margin-top:16px;">
+  <div class="box" id="nested-hole-combos" style="margin-top:16px;scroll-margin-top:64px;">
     <div class="tabs-bar">
       <div class="btn-row" id="combo-view-btns">
         <button class="btn btn-sm active" data-cview="tree">Nested by hardest hole (1 → 2 → 3 open)</button>
@@ -551,7 +563,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </div>
   </div>
 
-  <h2>3. Interactive Twilight hive &amp; KQuity situation adjustments</h2>
+  <h2 id="interactive-hive-explorer">3. Interactive Twilight hive &amp; KQuity situation adjustments<a class="anchor-link" href="#interactive-hive-explorer">#</a></h2>
   <p class="sub">
     Toggle any of the 12 holes directly or adjust the game situation (opponent berries &amp; military balance) to see the model's counterfactual win probabilities and next-hole ΔWP. Synced with the neighborhood graph below.
   </p>
@@ -626,7 +638,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </div>
   </div>
 
-  <h2>4. Common empty-hole configurations by berry count</h2>
+  <h2 id="common-empty-holes">4. Common empty-hole configurations by berry count<a class="anchor-link" href="#common-empty-holes">#</a></h2>
   <p class="sub">
     Enumerated from real Twilight games (filtered by the <code>Min typicality</code> slider above). Click any row to focus it in the graph &amp; hive explorer.
   </p>
@@ -663,7 +675,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </div>
   </div>
 
-  <h2>5. Focus+Context local neighborhood graph</h2>
+  <h2 id="neighborhood-graph-section">5. Focus+Context local neighborhood graph<a class="anchor-link" href="#neighborhood-graph-section">#</a></h2>
 
   <div class="box">
     <div class="tabs-bar">
@@ -1372,9 +1384,9 @@ function renderCumChart() {
   const el = document.getElementById('cum-svg');
 
   legEl.innerHTML = `
-    <span class="legend-item"><span class="swatch" style="background:var(--c-all)"></span>Empirical win% (±95% CI)</span>
+    <span class="legend-item"><span class="swatch" style="background:var(--c-all)"></span>Empirical win% once a team reaches k berries (±95% CI)</span>
     <span class="legend-item"><span class="swatch" style="background:var(--c-hard)"></span>Model band (hardest → easiest open holes)</span>`;
-  noteEl.textContent = 'Shaded band: at the moment teams reach k berries (keeping the real board state & opponent berries fixed), how much the model\'s win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top). Switch to a Custom board state in Section 3 to hold the opponent fixed at a specific berry count.';
+  noteEl.textContent = 'Blue line: actual win% of teams that reach k berries in a game. Shaded band: at the moment teams reach k berries (keeping the real board state & opponent berries fixed), how much the model\'s win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top). Switch to a Custom board state in Section 3 to hold the opponent fixed at a specific berry count.';
 
   const emp = curCohort().empirical_by_count;
   const curves = DATA.counterfactual.situations[getSitKey()].curves;
