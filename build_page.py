@@ -472,10 +472,10 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
       </div>
     </div>
     <div class="tb-group">
-      <span class="tb-label">Estimator</span>
+      <span class="tb-label">Win% estimate</span>
       <div class="btn-row" id="est-mode-btns">
-        <button class="btn btn-sm active" data-est="raw" title="Actual wins / games for each exact hole state (noisy when n is small)">Raw</button>
-        <button class="btn btn-sm" data-est="eb" title="Smooths noisy small-n states by adding 40 virtual games at KQuity's estimate: (wins + 40·KQ) / (n + 40)">EB Shrunk</button>
+        <button class="btn btn-sm active" data-est="raw" title="Actual wins / games for each exact hole state (noisy when n is small)">Raw data</button>
+        <button class="btn btn-sm" data-est="eb" title="Smooths noisy small-sample states toward KQuity's model estimate (like adding 40 virtual games): (wins + 40·model) / (n + 40)">Model-smoothed</button>
       </div>
     </div>
     <div class="tb-group" style="margin-left:auto;">
@@ -514,7 +514,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
         <div class="btn-row" style="align-items:center;gap:10px;">
           <span class="tb-group" style="gap:6px;" title="Hide rare/weird hole configurations below this share of games at the same berry count">
             <span class="tb-label">Min typicality</span>
-            <input type="range" class="typ-slider" min="0" max="5" step="1" value="2">
+            <input type="range" class="typ-slider" min="0" max="6" step="1" value="3">
             <span class="tb-val typ-label" style="min-width:44px;">≥ 1%</span>
           </span>
           <label class="toggle-pill"><input type="checkbox" id="toggle-qq-fuzz" checked> Fuzzed averages</label>
@@ -701,7 +701,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
       <div class="btn-row" style="align-items:center;gap:10px;">
         <span class="tb-group" style="gap:6px;" title="Hide rare/weird hole configurations below this share of games at the same berry count">
           <span class="tb-label">Min typicality</span>
-          <input type="range" class="typ-slider" min="0" max="5" step="1" value="2">
+          <input type="range" class="typ-slider" min="0" max="6" step="1" value="3">
           <span class="tb-val typ-label" style="min-width:44px;">≥ 1%</span>
         </span>
       </div>
@@ -723,7 +723,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
   <p class="foot">
     *Model: KQuity's preferred model — <b>CatBoost-60</b> (5-fold held-out <code>models/catboost_nl90_cv</code> for marginal ΔWP; full <code>models/catboost_nl90</code> for situation counterfactuals).
     Data: 34,892 quality-filtered Twilight games (523,672 fills, 17,619 observed 1-step mask transitions).
-    Empirical intervals are 95% Wilson score intervals; EB Shrinkage blends empirical wins with the model's average-game prior (m = 40 pseudo-games).
+    Empirical intervals are 95% Wilson score intervals; Model-smoothed blends empirical wins with the model's average-game prior (Empirical Bayes, m = 40 pseudo-games).
   </p>
 </div>
 
@@ -731,7 +731,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
 
 <script>
 const DATA = __DATA_JSON__;
-const MIN_TYP_STEPS = [0, 0.5, 1, 2, 5, 10]; // % of visits at the same berry count k
+const MIN_TYP_STEPS = [0, 0.25, 0.5, 1, 2, 5, 10]; // % of visits at the same berry count k
 const CL_COLORS = ['var(--c-cl1)', 'var(--c-cl2)', 'var(--c-cl3)', 'var(--c-cl4)'];
 
 const state = {
@@ -1578,7 +1578,7 @@ function renderNeighborhoodGraph() {
     const fs3 = isFocus ? 11 : 10;
     s += `<text x="${tx.toFixed(1)}" y="${(y0 + nh * 0.28).toFixed(1)}" font-size="${fs1}" font-weight="700" fill="var(--ink2)">${topTag}</text>`;
     const empStr = e ? `${e.wp.toFixed(1)}%` : '—';
-    const empLbl = state.estMode === 'eb' ? 'EB ' : 'Emp ';
+    const empLbl = state.estMode === 'eb' ? 'Smoothed ' : 'Emp ';
     const ciStr = (e && state.showCI && isFocus) ? ` ±${((e.hi - e.lo) / 2).toFixed(1)}` : '';
     const lowTag = isLow ? ' ⚠' : '';
     s += `<text x="${tx.toFixed(1)}" y="${(y0 + nh * 0.58).toFixed(1)}" font-size="${fs2}" font-weight="800" font-style="${isLow ? 'italic' : 'normal'}" fill="${isLow ? 'var(--ink2)' : col.fg}">${empLbl}${empStr}${ciStr}${lowTag}</text>`;
@@ -1705,7 +1705,7 @@ function renderNeighborhoodGraph() {
     const tx = hx0 + hw + 10;
     out.push(`<text x="${tx}" y="${y0 + 30}" font-size="11.5" font-weight="700" fill="var(--c-all)">CLICK HOLES TO TOGGLE</text>`);
     out.push(`<text x="${tx}" y="${y0 + 50}" font-size="13" font-weight="700" fill="var(--ink)">${k}/12 (${12 - k} open)</text>`);
-    out.push(`<text x="${tx}" y="${y0 + 80}" font-size="20" font-weight="800" fill="${col.fg}">${state.estMode === 'eb' ? 'EB ' : 'Emp '}${empStr}<tspan font-size="11.5" font-weight="600">${ciStr}</tspan></text>`);
+    out.push(`<text x="${tx}" y="${y0 + 80}" font-size="20" font-weight="800" fill="${col.fg}">${state.estMode === 'eb' ? 'Smoothed ' : 'Emp '}${empStr}<tspan font-size="11.5" font-weight="600">${ciStr}</tspan></text>`);
     out.push(`<text x="${tx}" y="${y0 + 102}" font-size="12" font-weight="700" fill="var(--c-hard)">Model ${curKq.toFixed(1)}%</text>`);
     out.push(`<text x="${tx}" y="${y0 + 122}" font-size="11" fill="var(--ink2)">Adj ${adjCount(m).toFixed(2)} · n=${curEmp ? curEmp.n.toLocaleString() : 0}</text>`);
     out.push(`<text x="${tx}" y="${y0 + 141}" font-size="10" fill="var(--mut)">${DATA.counterfactual.situations[sitKey].label}</text>`);
@@ -1839,7 +1839,7 @@ function renderExplorerDetails() {
     empMain = `${emp.wp.toFixed(1)}%`;
     empSub = `95% CI [${emp.lo.toFixed(1)}, ${emp.hi.toFixed(1)}] · n=${emp.n.toLocaleString()}`;
     if (tr === 'low') {
-      confWarn = `<div class="conf-banner">⚠ <b>Very small sample (n=${emp.n}, ±${halfCi}%)</b> — high uncertainty; switch to <b>EB Shrunk</b> or lean on KQuity.</div>`;
+      confWarn = `<div class="conf-banner">⚠ <b>Very small sample (n=${emp.n}, ±${halfCi}%)</b> — high uncertainty; switch to <b>Model-smoothed</b> or lean on KQuity.</div>`;
     } else if (tr === 'med') {
       confWarn = `<div class="conf-banner" style="opacity:0.85;">~ Modest sample (n=${emp.n}, ±${halfCi}% CI) — directional estimate.</div>`;
     }
@@ -1849,7 +1849,7 @@ function renderExplorerDetails() {
 
   document.getElementById('readout-cards').innerHTML = `
     <div class="metric-card">
-      <div class="mk">${state.estMode === 'eb' ? 'EB Shrunk Win%' : 'Empirical Win%'}${emp ? confBadgeHTML(emp.n) : ''}</div>
+      <div class="mk">${state.estMode === 'eb' ? 'Model-smoothed Win%' : 'Empirical Win%'}${emp ? confBadgeHTML(emp.n) : ''}</div>
       <div class="mv${emp && sampleTrust(emp.n) === 'low' ? ' low-n-val' : ''}" style="color:var(--c-all)">${empMain}</div>
       <div class="ms">${empSub}</div>
       ${confWarn}
