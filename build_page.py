@@ -477,11 +477,6 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
       </div>
     </div>
     <div class="tb-group">
-      <span class="tb-label" title="Hide rare/weird hole configurations below this share of games at the same berry count">Min typicality</span>
-      <input type="range" id="min-typ-slider" min="0" max="5" step="1" value="2">
-      <span class="tb-val" id="min-typ-label">≥ 1%</span>
-    </div>
-    <div class="tb-group">
       <span class="tb-label">Estimator</span>
       <div class="btn-row" id="est-mode-btns">
         <button class="btn btn-sm active" data-est="raw" title="Actual wins / games for each exact hole state (noisy when n is small)">Raw</button>
@@ -513,7 +508,12 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     <div class="box">
       <div class="chart-head">
         <h3 id="qq-title">Quality vs Quantity scatter</h3>
-        <div class="btn-row">
+        <div class="btn-row" style="align-items:center;gap:10px;">
+          <span class="tb-group" style="gap:6px;" title="Hide rare/weird hole configurations below this share of games at the same berry count">
+            <span class="tb-label">Min typicality</span>
+            <input type="range" class="typ-slider" min="0" max="5" step="1" value="2">
+            <span class="tb-val typ-label" style="min-width:44px;">≥ 1%</span>
+          </span>
           <label class="toggle-pill"><input type="checkbox" id="toggle-qq-fuzz" checked> Fuzzed averages</label>
         </div>
       </div>
@@ -544,7 +544,12 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
         <button class="btn btn-sm" id="btn-focus-10bad">Worst typical 10-berry</button>
         <button class="btn btn-sm" id="btn-focus-10good">Best 10-berry pair</button>
       </div>
-      <div class="btn-row">
+      <div class="btn-row" style="align-items:center;gap:10px;">
+        <span class="tb-group" style="gap:6px;" title="Hide rare/weird hole configurations below this share of games at the same berry count">
+          <span class="tb-label">Min typicality</span>
+          <input type="range" class="typ-slider" min="0" max="5" step="1" value="2">
+          <span class="tb-val typ-label" style="min-width:44px;">≥ 1%</span>
+        </span>
         <label class="toggle-pill"><input type="checkbox" id="toggle-dist2" checked> Show distance-2 background</label>
       </div>
     </div>
@@ -2234,9 +2239,6 @@ function renderClusterTable() {
 }
 
 function wireControls() {
-  const slider = document.getElementById('min-typ-slider');
-  const lbl = document.getElementById('min-typ-label');
-
   document.querySelectorAll('#cohort-btns button').forEach(b => {
     b.addEventListener('click', () => {
       state.cohort = b.dataset.cohort;
@@ -2248,10 +2250,16 @@ function wireControls() {
     });
   });
 
-  slider.addEventListener('input', () => {
-    state.minTyp = MIN_TYP_STEPS[Number(slider.value)];
-    lbl.textContent = state.minTyp > 0 ? `≥ ${state.minTyp}%` : 'All';
-    updateAll();
+  const typSliders = document.querySelectorAll('.typ-slider');
+  const typLabels = document.querySelectorAll('.typ-label');
+  typSliders.forEach(sl => {
+    sl.addEventListener('input', () => {
+      state.minTyp = MIN_TYP_STEPS[Number(sl.value)];
+      const txt = state.minTyp > 0 ? `≥ ${state.minTyp}%` : 'All';
+      typSliders.forEach(other => { other.value = sl.value; });
+      typLabels.forEach(l => { l.textContent = txt; });
+      updateAll();
+    });
   });
 
   document.querySelectorAll('#est-mode-btns button').forEach(b => {
