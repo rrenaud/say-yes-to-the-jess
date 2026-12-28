@@ -512,16 +512,23 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
 
     <div class="box">
       <div class="chart-head">
-        <h3 id="chart2-title">Quality vs Quantity (k = 7 → 11)</h3>
-        <div class="btn-row" id="chart2-mode-btns">
-          <label class="toggle-pill" id="qq-fuzz-wrap"><input type="checkbox" id="toggle-qq-fuzz" checked> Fuzzed averages</label>
-          <button class="btn btn-sm active" data-c2="qq">Quality vs Qty</button>
-          <button class="btn btn-sm" data-c2="cum">Cumulative 0→11</button>
+        <h3 id="qq-title">Quality vs Quantity scatter</h3>
+        <div class="btn-row">
+          <label class="toggle-pill"><input type="checkbox" id="toggle-qq-fuzz" checked> Fuzzed averages</label>
         </div>
       </div>
-      <div class="legend" id="chart2-legend"></div>
-      <div class="svg-wrap" id="chart2-svg"></div>
-      <p class="sub" id="chart2-note" style="margin:6px 0 0;font-size:11.5px;"></p>
+      <div class="legend" id="qq-legend"></div>
+      <div class="svg-wrap" id="qq-svg"></div>
+      <p class="sub" id="qq-note" style="margin:6px 0 0;font-size:11.5px;"></p>
+    </div>
+
+    <div class="box">
+      <div class="chart-head">
+        <h3>Cumulative Win% by berry count (0 → 11)</h3>
+      </div>
+      <div class="legend" id="cum-legend"></div>
+      <div class="svg-wrap" id="cum-svg"></div>
+      <p class="sub" id="cum-note" style="margin:6px 0 0;font-size:11.5px;"></p>
     </div>
   </div>
 
@@ -737,7 +744,6 @@ const state = {
   estMode: 'raw',     // 'raw' | 'eb'
   showCI: true,
   include12: false,
-  chart2Mode: 'qq',   // 'qq' | 'cum'
   qqFuzz: true,
   showDist2: true,
   sitMode: 'avg',
@@ -1136,24 +1142,20 @@ function renderMarginalChart() {
   });
 }
 
-// --- Chart 2: Quality vs Quantity Scatter OR Cumulative 0..11 ---
-function renderChart2() {
-  const titleEl = document.getElementById('chart2-title');
-  const legEl = document.getElementById('chart2-legend');
-  const noteEl = document.getElementById('chart2-note');
-  const el = document.getElementById('chart2-svg');
+// --- Chart 2: Quality vs Quantity Scatter (k = 7..11) ---
+function renderQQChart() {
+  const titleEl = document.getElementById('qq-title');
+  const legEl = document.getElementById('qq-legend');
+  const noteEl = document.getElementById('qq-note');
+  const el = document.getElementById('qq-svg');
 
-  const fuzzWrap = document.getElementById('qq-fuzz-wrap');
-  if (fuzzWrap) fuzzWrap.style.display = state.chart2Mode === 'qq' ? 'inline-flex' : 'none';
-
-  if (state.chart2Mode === 'qq') {
-    const typLbl = state.minTyp > 0 ? `typicality ≥ ${state.minTyp}%` : 'all observed';
-    titleEl.textContent = `Quality vs Quantity scatter (${typLbl})`;
-    legEl.innerHTML = `
-      <span class="legend-item"><span class="swatch" style="background:var(--good)"></span>Easy open (high quality)</span>
-      <span class="legend-item"><span class="swatch" style="background:var(--bad)"></span>Hard open (low quality)</span>
-      <span class="legend-item"><span class="swatch" style="background:var(--hi)"></span>Focused / hover substitutes</span>`;
-    noteEl.textContent = 'Hover any dot to see hole-filled (→ k+1) and hole-dropped (→ k−1) arrows colored by advantage relative to the average state at that same berry count (green = above avg for that k, red = below avg for that k). Click any dot to focus it.';
+  const typLbl = state.minTyp > 0 ? `typicality ≥ ${state.minTyp}%` : 'all observed';
+  titleEl.textContent = `Quality vs Quantity scatter (${typLbl})`;
+  legEl.innerHTML = `
+    <span class="legend-item"><span class="swatch" style="background:var(--good)"></span>Easy open (high quality)</span>
+    <span class="legend-item"><span class="swatch" style="background:var(--bad)"></span>Hard open (low quality)</span>
+    <span class="legend-item"><span class="swatch" style="background:var(--hi)"></span>Focused / hover substitutes</span>`;
+  noteEl.textContent = 'Hover any dot to see hole-filled (→ k+1) and hole-dropped (→ k−1) arrows colored by advantage relative to the average state at that same berry count (green = above avg for that k, red = below avg for that k). Click any dot to focus it.';
 
     const W = 920, H = 305;
     const ml = 46, mr = 24, mt = 18, mb = 36;
@@ -1404,14 +1406,17 @@ function renderChart2() {
         hideTip();
       });
     });
-    return;
-  }
+}
 
-  // Cumulative 0..11 mode
-  titleEl.textContent = 'Cumulative Win% by berry count (0 → 11)';
+// --- Chart 3: Cumulative Win% by berry count (0..11) ---
+function renderCumChart() {
+  const legEl = document.getElementById('cum-legend');
+  const noteEl = document.getElementById('cum-note');
+  const el = document.getElementById('cum-svg');
+
   legEl.innerHTML = `
     <span class="legend-item"><span class="swatch" style="background:var(--c-all)"></span>Empirical win% (±95% CI)</span>
-    <span class="legend-item"><span class="swatch" style="background:var(--c-hard)"></span>KQuity band (hardest → easiest holes)</span>`;
+    <span class="legend-item"><span class="swatch" style="background:var(--c-hard)"></span>Model band (hardest → easiest open holes)</span>`;
   noteEl.textContent = 'Shaded band: holding the rest of the board fixed (in the chosen KQuity situation), how much win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top). Under "Average Twilight game", the opponent averages ~4–5 berries, so jumping to 10 berries looks higher than the blue empirical line (where opponents have usually caught up).';
 
   const emp = curCohort().empirical_by_count;
@@ -2271,15 +2276,7 @@ function wireControls() {
 
   document.getElementById('toggle-qq-fuzz').addEventListener('change', ev => {
     state.qqFuzz = ev.target.checked;
-    renderChart2();
-  });
-
-  document.querySelectorAll('#chart2-mode-btns button').forEach(b => {
-    b.addEventListener('click', () => {
-      state.chart2Mode = b.dataset.c2;
-      document.querySelectorAll('#chart2-mode-btns button').forEach(x => x.classList.toggle('active', x === b));
-      renderChart2();
-    });
+    renderQQChart();
   });
 
   document.getElementById('toggle-dist2').addEventListener('change', ev => {
@@ -2379,7 +2376,8 @@ function wireControls() {
 }
 
 function updateAll() {
-  renderChart2();
+  renderQQChart();
+  renderCumChart();
   renderNeighborhoodGraph();
   renderInteractiveHive();
   renderExplorerDetails();
