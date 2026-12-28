@@ -519,6 +519,12 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
       </div>
     </div>
     <div class="graph-box">
+      <div style="font-size:11.5px;color:var(--ink2);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px 14px;">
+        <span><b>Big %</b> = actual empirical win% for this hive</span>
+        <span><b>Model %</b> = KQuity win% in selected situation</span>
+        <span><b>n</b> = games reaching hive</span>
+        <span><b>Line color</b> = <span style="color:var(--good);font-weight:700;">above</span> / <span style="color:var(--bad);font-weight:700;">below</span> avg for that berry count</span>
+      </div>
       <div class="svg-wrap" id="neighborhood-graph"></div>
     </div>
     <p class="sub" style="margin:10px 0 0;font-size:12.5px;">
@@ -1564,9 +1570,10 @@ function renderNeighborhoodGraph() {
     const fs3 = isFocus ? 11 : 10;
     s += `<text x="${tx.toFixed(1)}" y="${(y0 + nh * 0.28).toFixed(1)}" font-size="${fs1}" font-weight="700" fill="var(--ink2)">${topTag}</text>`;
     const empStr = e ? `${e.wp.toFixed(1)}%` : '—';
+    const empLbl = state.estMode === 'eb' ? 'EB ' : 'Emp ';
     const ciStr = (e && state.showCI && isFocus) ? ` ±${((e.hi - e.lo) / 2).toFixed(1)}` : '';
     const lowTag = isLow ? ' ⚠' : '';
-    s += `<text x="${tx.toFixed(1)}" y="${(y0 + nh * 0.58).toFixed(1)}" font-size="${fs2}" font-weight="800" font-style="${isLow ? 'italic' : 'normal'}" fill="${isLow ? 'var(--ink2)' : col.fg}">${empStr}${ciStr}${lowTag}</text>`;
+    s += `<text x="${tx.toFixed(1)}" y="${(y0 + nh * 0.58).toFixed(1)}" font-size="${fs2}" font-weight="800" font-style="${isLow ? 'italic' : 'normal'}" fill="${isLow ? 'var(--ink2)' : col.fg}">${empLbl}${empStr}${ciStr}${lowTag}</text>`;
     s += `<text x="${tx.toFixed(1)}" y="${(y0 + nh * 0.82).toFixed(1)}" font-size="${fs3}" fill="var(--ink2)">${subLine}</text>`;
     s += `</g>`;
     return s;
@@ -1624,22 +1631,22 @@ function renderNeighborhoodGraph() {
 
   // Top (k-1) predecessor cards (newly-emptied hole = red ▼)
   bwdShow.forEach((b, i) => {
-    out.push(drawCard(bwdXs[i], 78, b.m, 174, 78, 0.78, `${k - 1}/12 · ${b.cnt}×`, `KQ ${b.kq.toFixed(1)}% · n=${b.emp ? b.emp.n : 0}`, false, b.slot, -1));
+    out.push(drawCard(bwdXs[i], 78, b.m, 192, 78, 0.80, `${b.cnt.toLocaleString()} transitions →`, `Model ${b.kq.toFixed(1)}% · n=${b.emp ? b.emp.n.toLocaleString() : 0}`, false, b.slot, -1));
   });
 
-  // Left/Right Same-Count Swap cards (exact ΔWP cleanly inside card header)
+  // Left/Right Same-Count Swap cards (exact empirical ΔWP cleanly inside card header)
   if (state.showDist2 && worseSwap) {
-    out.push(drawCard(136, cy, worseSwap.m, 192, 86, 0.84, `▼ ${fmtSigned(dwSwap, 1)}pp (${k}/12)`, `KQ ${worseSwap.kq.toFixed(1)}% · n=${worseSwap.emp.n}`, false, worseSwap.emptied, -1, worseSwap.filled, 1));
+    out.push(drawCard(136, cy, worseSwap.m, 200, 86, 0.84, `▼ ${fmtSigned(dwSwap, 1)}pp vs focus`, `Model ${worseSwap.kq.toFixed(1)}% · n=${worseSwap.emp.n.toLocaleString()}`, false, worseSwap.emptied, -1, worseSwap.filled, 1));
   }
   if (state.showDist2 && betterSwap) {
-    out.push(drawCard(W - 136, cy, betterSwap.m, 192, 86, 0.88, `▲ ${fmtSigned(dbSwap, 1)}pp (${k}/12)`, `KQ ${betterSwap.kq.toFixed(1)}% · n=${betterSwap.emp.n}`, false, betterSwap.filled, 1, betterSwap.emptied, -1));
+    out.push(drawCard(W - 136, cy, betterSwap.m, 200, 86, 0.88, `▲ ${fmtSigned(dbSwap, 1)}pp vs focus`, `Model ${betterSwap.kq.toFixed(1)}% · n=${betterSwap.emp.n.toLocaleString()}`, false, betterSwap.filled, 1, betterSwap.emptied, -1));
   }
 
-  // Bottom (k+1) forward cards — BIG icons, exact +ΔWP cleanly inside card header
+  // Bottom (k+1) forward cards — BIG icons, model ΔWP cleanly labeled in header
   fwdShow.forEach((f, i) => {
     const isBest = i === fwdShow.length - 1;
-    const tag = `${isBest ? '▲ ' : ''}${fmtSigned(f.dkq, 1)}pp (${k + 1}/12)`;
-    out.push(drawCard(fwdXs[i], 516, f.m, 180, 96, 1.0, tag, `KQ ${f.kq.toFixed(1)}% · n=${f.emp ? f.emp.n : 0}`, false, f.slot, 1));
+    const tag = `${isBest ? '▲ ' : ''}Model ${fmtSigned(f.dkq, 1)}pp`;
+    out.push(drawCard(fwdXs[i], 516, f.m, 186, 96, 1.0, tag, `Model ${f.kq.toFixed(1)}% · n=${f.emp ? f.emp.n.toLocaleString() : 0}`, false, f.slot, 1));
   });
 
   // LARGE INTERACTIVE CENTER FOCUSED CARD — click any of the 12 holes directly to toggle!
@@ -1690,9 +1697,9 @@ function renderNeighborhoodGraph() {
     const tx = hx0 + hw + 10;
     out.push(`<text x="${tx}" y="${y0 + 30}" font-size="11.5" font-weight="700" fill="var(--c-all)">CLICK HOLES TO TOGGLE</text>`);
     out.push(`<text x="${tx}" y="${y0 + 50}" font-size="13" font-weight="700" fill="var(--ink)">${k}/12 (${12 - k} open)</text>`);
-    out.push(`<text x="${tx}" y="${y0 + 82}" font-size="22" font-weight="800" fill="${col.fg}">${empStr}<tspan font-size="12" font-weight="600">${ciStr}</tspan></text>`);
-    out.push(`<text x="${tx}" y="${y0 + 104}" font-size="12" font-weight="700" fill="var(--c-hard)">KQuity ${curKq.toFixed(1)}%</text>`);
-    out.push(`<text x="${tx}" y="${y0 + 123}" font-size="11" fill="var(--ink2)">Adj ${adjCount(m).toFixed(2)} · n=${curEmp ? curEmp.n.toLocaleString() : 0}</text>`);
+    out.push(`<text x="${tx}" y="${y0 + 80}" font-size="20" font-weight="800" fill="${col.fg}">${state.estMode === 'eb' ? 'EB ' : 'Emp '}${empStr}<tspan font-size="11.5" font-weight="600">${ciStr}</tspan></text>`);
+    out.push(`<text x="${tx}" y="${y0 + 102}" font-size="12" font-weight="700" fill="var(--c-hard)">Model ${curKq.toFixed(1)}%</text>`);
+    out.push(`<text x="${tx}" y="${y0 + 122}" font-size="11" fill="var(--ink2)">Adj ${adjCount(m).toFixed(2)} · n=${curEmp ? curEmp.n.toLocaleString() : 0}</text>`);
     out.push(`<text x="${tx}" y="${y0 + 141}" font-size="10" fill="var(--mut)">${DATA.counterfactual.situations[sitKey].label}</text>`);
     out.push(`</g>`);
   }
