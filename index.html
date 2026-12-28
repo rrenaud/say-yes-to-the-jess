@@ -462,7 +462,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
 
   <h2>1. Marginal value per berry (1 → 11) &amp; Quality vs Quantity tradeoff</h2>
   <p class="sub">
-    Top: held-out <span title="CatBoost-60 (models/catboost_nl90_cv)" style="border-bottom:1px dotted var(--mut);cursor:help;">KQuity's preferred model*</span> <code>ΔWP</code> with 95% CI whiskers across <b id="meta-games">34,892</b> Twilight games.
+    Top: held-out <a id="model-star" href="#model-footnote" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--mut);cursor:help;">KQuity's preferred model*</a> <code>ΔWP</code> with 95% CI whiskers across <b id="meta-games">34,892</b> Twilight games.
     Below: <b>Cumulative Win% (0 → 11)</b> followed by the <b>Quality vs Quantity scatter (7 → 11)</b> showing how fewer berries in hard holes beats more berries in easy holes.
   </p>
 
@@ -697,7 +697,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </p>
   </div>
 
-  <p class="foot">
+  <p class="foot" id="model-footnote">
     *Model: KQuity's preferred model — <b>CatBoost-60</b> (5-fold held-out <code>models/catboost_nl90_cv</code> for marginal ΔWP; full <code>models/catboost_nl90</code> for situation counterfactuals).
     Data: 34,892 quality-filtered Twilight games (523,672 fills, 17,619 observed 1-step mask transitions).
     Empirical intervals are 95% Wilson score intervals; Model-smoothed blends empirical wins with the model's average-game prior (Empirical Bayes, m = 40 pseudo-games).
@@ -2203,6 +2203,14 @@ function renderClusterTable() {
 }
 
 function wireControls() {
+  const modelStar = document.getElementById('model-star');
+  if (modelStar) {
+    modelStar.addEventListener('mousemove', ev => {
+      showTip(ev, `<div class="tt-title">KQuity's preferred model: CatBoost-60</div><div>60-feature CatBoost (5-fold held-out <code>catboost_nl90_cv</code> for marginal ΔWP; full <code>catboost_nl90</code> for situation counterfactuals). Click to jump to footnote.</div>`);
+    });
+    modelStar.addEventListener('mouseleave', hideTip);
+  }
+
   document.querySelectorAll('#cohort-btns button').forEach(b => {
     b.addEventListener('click', () => {
       state.cohort = b.dataset.cohort;
