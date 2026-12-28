@@ -550,7 +550,6 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
           <input type="range" class="typ-slider" min="0" max="5" step="1" value="2">
           <span class="tb-val typ-label" style="min-width:44px;">≥ 1%</span>
         </span>
-        <label class="toggle-pill"><input type="checkbox" id="toggle-dist2" checked> Show distance-2 background</label>
       </div>
     </div>
     <div class="graph-box">
@@ -2285,11 +2284,6 @@ function wireControls() {
   document.getElementById('toggle-qq-fuzz').addEventListener('change', ev => {
     state.qqFuzz = ev.target.checked;
     renderQQChart();
-  });
-
-  document.getElementById('toggle-dist2').addEventListener('change', ev => {
-    state.showDist2 = ev.target.checked;
-    renderNeighborhoodGraph();
   });
 
   document.getElementById('btn-back').addEventListener('click', () => {
