@@ -67,9 +67,9 @@ COHORT_META = {
         'triple_min': 15,
     },
     'late_tourn': {
-        'label': 'Late-Round Tournament (pess μ−3σ ≥ −0.35)',
-        'short': 'Late Tourn',
-        'desc': 'Tournament Twilight games above the pessimistic TrueSkill threshold (μ − 3σ ≥ −0.35, top ~27% of tournament games)',
+        'label': 'Late Tournament Games',
+        'short': 'Late Tournament Games',
+        'desc': 'Late tournament Twilight games',
         'edge_min': 2,
         'pair_min': 5,
         'triple_min': 8,

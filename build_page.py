@@ -473,7 +473,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
       <div class="btn-row" id="cohort-btns">
         <button class="btn btn-sm active" data-cohort="all_qf">All QF (34.9k)</button>
         <button class="btn btn-sm" data-cohort="tournament">Tournament (1.8k)</button>
-        <button class="btn btn-sm" data-cohort="late_tourn">Late Tourn (459)</button>
+        <button class="btn btn-sm" data-cohort="late_tourn">Late Tournament Games (459)</button>
       </div>
     </div>
     <div class="tb-group">
@@ -486,7 +486,6 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     <div class="tb-group" style="margin-left:auto;">
       <label class="toggle-pill"><input type="checkbox" id="toggle-ci" checked> 95% CIs</label>
     </div>
-    <div id="cohort-desc" style="width:100%;font-size:12px;color:var(--mut);margin-top:-6px;"></div>
   </div>
 
   <h2>1. Marginal value per berry (1 → 11) &amp; Quality vs Quantity tradeoff</h2>
@@ -1044,8 +1043,6 @@ function ciBarSVG(wp, lo, hi, minW = 35, maxW = 95, color = 'var(--c-all)', n = 
 function renderSummaryTiles() {
   const coh = curCohort();
   document.getElementById('meta-games').textContent = coh.n_games.toLocaleString();
-  document.getElementById('cohort-desc').textContent =
-    `${coh.label}: ${coh.desc} (${coh.n_games.toLocaleString()} games, ${coh.n_fills.toLocaleString()} berry fills).`;
   const m = coh.marginal;
   const earlyAvg = (m[1].all.mean + m[2].all.mean + m[3].all.mean + m[4].all.mean + m[5].all.mean) / 5;
   const b11 = m[10];
