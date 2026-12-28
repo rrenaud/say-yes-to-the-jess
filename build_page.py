@@ -586,9 +586,9 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </div>
   </div>
 
-  <h2 id="interactive-hive-explorer">3. Interactive Twilight hive &amp; KQuity situation adjustments<a class="anchor-link" href="#interactive-hive-explorer">#</a></h2>
+  <h2 id="interactive-hive-explorer">3. Interactive Twilight hive explorer<a class="anchor-link" href="#interactive-hive-explorer">#</a></h2>
   <p class="sub">
-    Toggle any of the 12 holes directly or adjust the game situation (opponent berries &amp; military balance) to see the model's counterfactual win probabilities and next-hole ΔWP. Synced with the neighborhood graph below.
+    Toggle any of the 12 holes directly to see empirical win% and KQuity's model win% and next-hole ΔWP. Synced with the neighborhood graph below.
   </p>
 
   <div class="box explorer-grid" id="explorer">
@@ -611,38 +611,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     <div>
       <div class="readout-grid" id="readout-cards"></div>
 
-      <div class="sit-controls">
-        <div class="sit-row">
-          <span class="sit-label">KQuity situation</span>
-          <div class="btn-row" id="sit-mode-btns">
-            <button class="btn btn-sm active" data-mode="avg">Average Twilight game</button>
-            <button class="btn btn-sm" data-mode="custom">Custom board state</button>
-          </div>
-        </div>
-        <div id="custom-sit-rows" style="display:none;margin-top:6px;">
-          <div class="sit-row">
-            <span class="sit-label">Opponent berries</span>
-            <div class="btn-row" id="opp-btns">
-              <button class="btn btn-sm" data-opp="0">0–1</button>
-              <button class="btn btn-sm" data-opp="3">2–4</button>
-              <button class="btn btn-sm active" data-opp="6">5–7</button>
-              <button class="btn btn-sm" data-opp="9">8–10</button>
-              <button class="btn btn-sm" data-opp="11">11</button>
-            </div>
-          </div>
-          <div class="sit-row">
-            <span class="sit-label">Military balance</span>
-            <div class="btn-row" id="mil-btns">
-              <button class="btn btn-sm" data-mil="behind">Behind</button>
-              <button class="btn btn-sm active" data-mil="even">Even</button>
-              <button class="btn btn-sm" data-mil="ahead">Ahead</button>
-            </div>
-          </div>
-        </div>
-        <div id="sit-desc" style="font-size:11.5px;color:var(--mut);margin-top:5px;"></div>
-      </div>
-
-      <h3 style="margin-bottom:4px;">Next open holes (ranked by KQuity ΔWP in this situation)</h3>
+      <h3 style="margin-bottom:4px;">Next open holes (ranked by KQuity ΔWP)</h3>
       <div style="overflow-x:auto;">
         <table class="data-table" id="next-hole-table">
           <thead>
@@ -688,7 +657,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
             <th>Adj</th>
             <th class="left" style="width:185px;">Win% &amp; 95% Wilson CI</th>
             <th>Win%</th>
-            <th>KQuity (sit.)</th>
+            <th>Model</th>
             <th>Freq%</th>
             <th>n</th>
           </tr>
@@ -721,7 +690,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     <div class="graph-box">
       <div style="font-size:11.5px;color:var(--ink2);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px 14px;">
         <span><b>Big %</b> = actual empirical win% for this hive</span>
-        <span><b>Model %</b> = KQuity win% in selected situation</span>
+        <span><b>Model %</b> = KQuity win% for this hive</span>
         <span><b>n</b> = games reaching hive</span>
         <span><b>Line color</b> = <span style="color:var(--good);font-weight:700;">above</span> / <span style="color:var(--bad);font-weight:700;">below</span> avg for that berry count</span>
       </div>
@@ -839,9 +808,7 @@ function adjCount(m) {
   for (let i = 0; i < 12; i++) if (!(m & (1 << i))) ew += WEIGHTS[i];
   return 12.0 - ew;
 }
-function getSitKey() {
-  return state.sitMode === 'avg' ? 'avg' : `opp${state.opp}_${state.mil}`;
-}
+function getSitKey() { return 'avg'; }
 function kquityWP(m, sitKey = getSitKey()) {
   const k = popcount(m);
   if (k === 12) return 100.0;
@@ -1409,7 +1376,7 @@ function renderCumChart() {
   legEl.innerHTML = `
     <span class="legend-item"><span class="swatch" style="background:var(--c-all)"></span>Empirical win% once a team reaches k berries (±95% CI)</span>
     <span class="legend-item"><span class="swatch" style="background:var(--c-hard)"></span>Model band (hardest → easiest open holes)</span>`;
-  noteEl.textContent = 'Blue line: actual win% of teams that reach k berries in a game. Shaded band: at the moment teams reach k berries (keeping the real board state & opponent berries fixed), how much the model\'s win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top). Switch to a Custom board state in Section 3 to hold the opponent fixed at a specific berry count.';
+  noteEl.textContent = 'Blue line: actual win% of teams that reach k berries in a game. Shaded band: at the moment teams reach k berries (keeping the real board state & opponent berries fixed), how much the model\'s win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top).';
 
   const emp = curCohort().empirical_by_count;
   const curves = DATA.counterfactual.situations[getSitKey()].curves;
@@ -1876,9 +1843,9 @@ function renderExplorerDetails() {
       ${confWarn}
     </div>
     <div class="metric-card">
-      <div class="mk">KQuity Win% (situation)</div>
+      <div class="mk">Model Win%</div>
       <div class="mv" style="color:var(--c-hard)">${kq.toFixed(1)}%</div>
-      <div class="ms">${sitObj.label}</div>
+      <div class="ms">KQuity first-reach avg</div>
     </div>
     <div class="metric-card">
       <div class="mk">Difficulty-adjusted berries</div>
@@ -1886,8 +1853,6 @@ function renderExplorerDetails() {
       <div class="ms">Raw ${k}/12 (${fmtSigned(adj - k, 2)} vs avg)</div>
     </div>
   `;
-  document.getElementById('sit-desc').textContent =
-    `Model counterfactual average over ${sitObj.n_base.toLocaleString()} symmetry-paired Twilight states (${sitObj.label}).`;
 
   const tbody = document.querySelector('#next-hole-table tbody');
   const openSlots = SLOTS.filter(s => !(state.mask & (1 << s.slot)));
@@ -2137,7 +2102,7 @@ function renderComboTable() {
     <th>Open holes</th>
     <th class="left" style="width:180px;">Win% &amp; 95% Wilson CI</th>
     <th>Win%</th>
-    <th>Model (sit.)</th>
+    <th>Model</th>
     <th>Adj</th>
     <th>n</th>
   </tr>`;
@@ -2319,29 +2284,6 @@ function wireControls() {
     if (ne === 0 || ne === 12) return;
     const byE = SLOTS.slice().sort((a, b) => a.weight - b.weight).slice(0, ne);
     focusMask(mEmpty(byE.map(s => s.slot)));
-  });
-
-  document.querySelectorAll('#sit-mode-btns button').forEach(b => {
-    b.addEventListener('click', () => {
-      state.sitMode = b.dataset.mode;
-      document.querySelectorAll('#sit-mode-btns button').forEach(x => x.classList.toggle('active', x === b));
-      document.getElementById('custom-sit-rows').style.display = state.sitMode === 'custom' ? 'block' : 'none';
-      updateAll();
-    });
-  });
-  document.querySelectorAll('#opp-btns button').forEach(b => {
-    b.addEventListener('click', () => {
-      state.opp = b.dataset.opp;
-      document.querySelectorAll('#opp-btns button').forEach(x => x.classList.toggle('active', x === b));
-      updateAll();
-    });
-  });
-  document.querySelectorAll('#mil-btns button').forEach(b => {
-    b.addEventListener('click', () => {
-      state.mil = b.dataset.mil;
-      document.querySelectorAll('#mil-btns button').forEach(x => x.classList.toggle('active', x === b));
-      updateAll();
-    });
   });
 
   document.querySelectorAll('#combo-view-btns button').forEach(b => {
