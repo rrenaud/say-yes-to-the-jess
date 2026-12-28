@@ -1417,7 +1417,7 @@ function renderCumChart() {
   legEl.innerHTML = `
     <span class="legend-item"><span class="swatch" style="background:var(--c-all)"></span>Empirical win% (±95% CI)</span>
     <span class="legend-item"><span class="swatch" style="background:var(--c-hard)"></span>Model band (hardest → easiest open holes)</span>`;
-  noteEl.textContent = 'Shaded band: holding the rest of the board fixed (in the chosen KQuity situation), how much win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top). Under "Average Twilight game", the opponent averages ~4–5 berries, so jumping to 10 berries looks higher than the blue empirical line (where opponents have usually caught up).';
+  noteEl.textContent = 'Shaded band: at the moment teams reach k berries (keeping the real board state & opponent berries fixed), how much the model\'s win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top). Switch to a Custom board state in Section 3 to hold the opponent fixed at a specific berry count.';
 
   const emp = curCohort().empirical_by_count;
   const curves = DATA.counterfactual.situations[getSitKey()].curves;
