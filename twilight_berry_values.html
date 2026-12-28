@@ -503,43 +503,9 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </div>
   </div>
 
-  <h2>2. Focus+Context local neighborhood graph</h2>
-
-  <div class="box">
-    <div class="tabs-bar">
-      <div class="btn-row" id="graph-nav-btns">
-        <button class="btn btn-sm" id="btn-back" disabled>← Back</button>
-        <button class="btn btn-sm" id="btn-focus-empty">Empty hive (0/12)</button>
-        <button class="btn btn-sm" id="btn-focus-10common">#1 common 10-berry</button>
-        <button class="btn btn-sm" id="btn-focus-9stall">#1 common 9-berry</button>
-        <button class="btn btn-sm" id="btn-focus-10bad">Worst typical 10-berry</button>
-        <button class="btn btn-sm" id="btn-focus-10good">Best 10-berry pair</button>
-      </div>
-      <div class="btn-row" style="align-items:center;gap:10px;">
-        <span class="tb-group" style="gap:6px;" title="Hide rare/weird hole configurations below this share of games at the same berry count">
-          <span class="tb-label">Min typicality</span>
-          <input type="range" class="typ-slider" min="0" max="5" step="1" value="2">
-          <span class="tb-val typ-label" style="min-width:44px;">≥ 1%</span>
-        </span>
-      </div>
-    </div>
-    <div class="graph-box">
-      <div style="font-size:11.5px;color:var(--ink2);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px 14px;">
-        <span><b>Big %</b> = actual empirical win% for this hive</span>
-        <span><b>Model %</b> = KQuity win% in selected situation</span>
-        <span><b>n</b> = games reaching hive</span>
-        <span><b>Line color</b> = <span style="color:var(--good);font-weight:700;">above</span> / <span style="color:var(--bad);font-weight:700;">below</span> avg for that berry count</span>
-      </div>
-      <div class="svg-wrap" id="neighborhood-graph"></div>
-    </div>
-    <p class="sub" style="margin:10px 0 0;font-size:12.5px;">
-      Keep your mouse on the <b>center focused hive</b>: <b>click any of its 12 holes</b> to toggle berries in place while the surrounding local neighborhood (predecessors above, same-count swaps left/right, next fills below) updates around your cursor. Hover a center hole to highlight its neighbor, or click any surrounding card to jump to it.
-    </p>
-  </div>
-
-  <h2>3. Interactive Twilight hive &amp; KQuity situation adjustments</h2>
+  <h2>2. Interactive Twilight hive &amp; KQuity situation adjustments</h2>
   <p class="sub">
-    Synced with the graph above. Toggle any of the 12 holes directly or adjust the game situation (opponent berries &amp; military balance) to see the model's counterfactual win probabilities and next-hole ΔWP.
+    Toggle any of the 12 holes directly or adjust the game situation (opponent berries &amp; military balance) to see the model's counterfactual win probabilities and next-hole ΔWP. Synced with the neighborhood graph below.
   </p>
 
   <div class="box explorer-grid" id="explorer">
@@ -612,7 +578,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </div>
   </div>
 
-  <h2>4. Good vs bad holes &amp; nested hole combos</h2>
+  <h2>3. Good vs bad holes &amp; nested hole combos</h2>
   <p class="sub">
     Each hole's win% impact when left empty (with 95% CI), followed by the nested hardest-hole tree (1 → 2 → 3 open holes) and 2-hole / 3-hole combo synergy tables.
   </p>
@@ -660,7 +626,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </div>
   </div>
 
-  <h2>5. Common empty-hole configurations by berry count</h2>
+  <h2>4. Common empty-hole configurations by berry count</h2>
   <p class="sub">
     Enumerated from real Twilight games (filtered by the <code>Min typicality</code> slider above). Click any row to focus it in the graph &amp; hive explorer.
   </p>
@@ -695,6 +661,40 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
         <tbody></tbody>
       </table>
     </div>
+  </div>
+
+  <h2>5. Focus+Context local neighborhood graph</h2>
+
+  <div class="box">
+    <div class="tabs-bar">
+      <div class="btn-row" id="graph-nav-btns">
+        <button class="btn btn-sm" id="btn-back" disabled>← Back</button>
+        <button class="btn btn-sm" id="btn-focus-empty">Empty hive (0/12)</button>
+        <button class="btn btn-sm" id="btn-focus-10common">#1 common 10-berry</button>
+        <button class="btn btn-sm" id="btn-focus-9stall">#1 common 9-berry</button>
+        <button class="btn btn-sm" id="btn-focus-10bad">Worst typical 10-berry</button>
+        <button class="btn btn-sm" id="btn-focus-10good">Best 10-berry pair</button>
+      </div>
+      <div class="btn-row" style="align-items:center;gap:10px;">
+        <span class="tb-group" style="gap:6px;" title="Hide rare/weird hole configurations below this share of games at the same berry count">
+          <span class="tb-label">Min typicality</span>
+          <input type="range" class="typ-slider" min="0" max="5" step="1" value="2">
+          <span class="tb-val typ-label" style="min-width:44px;">≥ 1%</span>
+        </span>
+      </div>
+    </div>
+    <div class="graph-box">
+      <div style="font-size:11.5px;color:var(--ink2);margin:0 0 6px;display:flex;flex-wrap:wrap;gap:6px 14px;">
+        <span><b>Big %</b> = actual empirical win% for this hive</span>
+        <span><b>Model %</b> = KQuity win% in selected situation</span>
+        <span><b>n</b> = games reaching hive</span>
+        <span><b>Line color</b> = <span style="color:var(--good);font-weight:700;">above</span> / <span style="color:var(--bad);font-weight:700;">below</span> avg for that berry count</span>
+      </div>
+      <div class="svg-wrap" id="neighborhood-graph"></div>
+    </div>
+    <p class="sub" style="margin:10px 0 0;font-size:12.5px;">
+      Keep your mouse on the <b>center focused hive</b>: <b>click any of its 12 holes</b> to toggle berries in place while the surrounding local neighborhood (predecessors above, same-count swaps left/right, next fills below) updates around your cursor. Hover a center hole to highlight its neighbor, or click any surrounding card to jump to it.
+    </p>
   </div>
 
   <p class="foot">
@@ -1374,7 +1374,7 @@ function renderCumChart() {
   legEl.innerHTML = `
     <span class="legend-item"><span class="swatch" style="background:var(--c-all)"></span>Empirical win% (±95% CI)</span>
     <span class="legend-item"><span class="swatch" style="background:var(--c-hard)"></span>Model band (hardest → easiest open holes)</span>`;
-  noteEl.textContent = 'Shaded band: at the moment teams reach k berries (keeping the real board state & opponent berries fixed), how much the model\'s win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top). Switch to a Custom board state in Section 3 to hold the opponent fixed at a specific berry count.';
+  noteEl.textContent = 'Shaded band: at the moment teams reach k berries (keeping the real board state & opponent berries fixed), how much the model\'s win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top). Switch to a Custom board state in Section 2 to hold the opponent fixed at a specific berry count.';
 
   const emp = curCohort().empirical_by_count;
   const curves = DATA.counterfactual.situations[getSitKey()].curves;
