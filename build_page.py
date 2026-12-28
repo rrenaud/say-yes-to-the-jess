@@ -526,7 +526,55 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     </div>
   </div>
 
-  <h2>2. Interactive Twilight hive &amp; KQuity situation adjustments</h2>
+  <h2>2. Good vs bad holes &amp; nested hole combos</h2>
+  <p class="sub">
+    Each hole's win% impact when left empty (with 95% CI), followed by the nested hardest-hole tree (1 → 2 → 3 open holes) and 2-hole / 3-hole combo synergy tables.
+  </p>
+
+  <div class="box">
+    <h3>Good vs bad holes when left empty (k = 8..11, 95% CI)</h3>
+    <p class="sub" style="font-size:11.5px;margin:0 0 6px;">Mean win% difference when a hole is empty vs filled at the same raw berry count.</p>
+    <div class="svg-wrap" id="hole-forest-svg"></div>
+  </div>
+
+  <div class="box" style="margin-top:16px;">
+    <div class="tabs-bar">
+      <div class="btn-row" id="combo-view-btns">
+        <button class="btn btn-sm active" data-cview="tree">Nested by hardest hole (1 → 2 → 3 open)</button>
+        <button class="btn btn-sm" data-cview="pairs">Flat 2-hole pairs (10 berries)</button>
+        <button class="btn btn-sm" data-cview="triples">Flat 3-hole triples (9 berries)</button>
+      </div>
+      <div class="btn-row" id="combo-sort-btns" style="display:none;">
+        <button class="btn btn-sm active" data-csort="worst">Worst Win%</button>
+        <button class="btn btn-sm" data-csort="best">Best Win%</button>
+        <button class="btn btn-sm" data-csort="synergy">Worst Synergy (traps)</button>
+      </div>
+      <div class="btn-row" id="tree-ctrl-btns">
+        <button class="btn btn-sm" id="btn-tree-expand-top">Expand top 3</button>
+        <button class="btn btn-sm" id="btn-tree-collapse-all">Collapse all</button>
+      </div>
+    </div>
+    <p class="sub" id="combo-sub" style="font-size:12px;margin:0 0 8px;">
+      Ranked from <b>hardest single open hole</b> to easiest (11 berries). Expand any hole <code>▸</code> to branch into <b>2-hole</b> (10 berries) and <b>3-hole</b> (9 berries) combos whose hardest open hole is that parent. Click a hive to focus it in the graph!
+    </p>
+    <div style="overflow-x:auto;">
+      <table class="data-table" id="combo-table">
+        <thead>
+          <tr>
+            <th class="left">Open holes (nested)</th>
+            <th class="left" style="width:180px;">Win% &amp; 95% Wilson CI</th>
+            <th>Win%</th>
+            <th>Δ vs parent</th>
+            <th>Adj</th>
+            <th>n</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>3. Interactive Twilight hive &amp; KQuity situation adjustments</h2>
   <p class="sub">
     Toggle any of the 12 holes directly or adjust the game situation (opponent berries &amp; military balance) to see the model's counterfactual win probabilities and next-hole ΔWP. Synced with the neighborhood graph below.
   </p>
@@ -598,54 +646,6 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
           <tbody></tbody>
         </table>
       </div>
-    </div>
-  </div>
-
-  <h2>3. Good vs bad holes &amp; nested hole combos</h2>
-  <p class="sub">
-    Each hole's win% impact when left empty (with 95% CI), followed by the nested hardest-hole tree (1 → 2 → 3 open holes) and 2-hole / 3-hole combo synergy tables.
-  </p>
-
-  <div class="box">
-    <h3>Good vs bad holes when left empty (k = 8..11, 95% CI)</h3>
-    <p class="sub" style="font-size:11.5px;margin:0 0 6px;">Mean win% difference when a hole is empty vs filled at the same raw berry count.</p>
-    <div class="svg-wrap" id="hole-forest-svg"></div>
-  </div>
-
-  <div class="box" style="margin-top:16px;">
-    <div class="tabs-bar">
-      <div class="btn-row" id="combo-view-btns">
-        <button class="btn btn-sm active" data-cview="tree">Nested by hardest hole (1 → 2 → 3 open)</button>
-        <button class="btn btn-sm" data-cview="pairs">Flat 2-hole pairs (10 berries)</button>
-        <button class="btn btn-sm" data-cview="triples">Flat 3-hole triples (9 berries)</button>
-      </div>
-      <div class="btn-row" id="combo-sort-btns" style="display:none;">
-        <button class="btn btn-sm active" data-csort="worst">Worst Win%</button>
-        <button class="btn btn-sm" data-csort="best">Best Win%</button>
-        <button class="btn btn-sm" data-csort="synergy">Worst Synergy (traps)</button>
-      </div>
-      <div class="btn-row" id="tree-ctrl-btns">
-        <button class="btn btn-sm" id="btn-tree-expand-top">Expand top 3</button>
-        <button class="btn btn-sm" id="btn-tree-collapse-all">Collapse all</button>
-      </div>
-    </div>
-    <p class="sub" id="combo-sub" style="font-size:12px;margin:0 0 8px;">
-      Ranked from <b>hardest single open hole</b> to easiest (11 berries). Expand any hole <code>▸</code> to branch into <b>2-hole</b> (10 berries) and <b>3-hole</b> (9 berries) combos whose hardest open hole is that parent. Click a hive to focus it in the graph!
-    </p>
-    <div style="overflow-x:auto;">
-      <table class="data-table" id="combo-table">
-        <thead>
-          <tr>
-            <th class="left">Open holes (nested)</th>
-            <th class="left" style="width:180px;">Win% &amp; 95% Wilson CI</th>
-            <th>Win%</th>
-            <th>Δ vs parent</th>
-            <th>Adj</th>
-            <th>n</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
     </div>
   </div>
 
@@ -1397,7 +1397,7 @@ function renderCumChart() {
   legEl.innerHTML = `
     <span class="legend-item"><span class="swatch" style="background:var(--c-all)"></span>Empirical win% (±95% CI)</span>
     <span class="legend-item"><span class="swatch" style="background:var(--c-hard)"></span>Model band (hardest → easiest open holes)</span>`;
-  noteEl.textContent = 'Shaded band: at the moment teams reach k berries (keeping the real board state & opponent berries fixed), how much the model\'s win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top). Switch to a Custom board state in Section 2 to hold the opponent fixed at a specific berry count.';
+  noteEl.textContent = 'Shaded band: at the moment teams reach k berries (keeping the real board state & opponent berries fixed), how much the model\'s win% swings between leaving the hardest holes open (bottom) vs easiest holes open (top). Switch to a Custom board state in Section 3 to hold the opponent fixed at a specific berry count.';
 
   const emp = curCohort().empirical_by_count;
   const curves = DATA.counterfactual.situations[getSitKey()].curves;
