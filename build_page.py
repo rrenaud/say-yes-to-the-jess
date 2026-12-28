@@ -457,16 +457,11 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
   <h1>Twilight berry values &amp; hole-neighborhood explorer</h1>
   <p class="lede">
     On Twilight, marginal berry value <b>increases sharply</b> from berries 1 → 11, and <b>which holes</b>
-    remain open creates a <b>20–33 pp swing</b> at the exact same berry count. Use the reliability slider,
-    hole-cluster analysis, and focus-in-context neighborhood graph below to explore how individual holes and
-    bad hole combos reshape win probability.
+    remain open creates a <b>20–33 pp swing</b> at the exact same berry count. Use the cohort and typicality filters,
+    hole-combo tree, and focus-in-context neighborhood graph below to explore how individual holes reshape win probability.
   </p>
 
-  <div class="box">
-    <div class="tiles" id="summary-tiles"></div>
-  </div>
-
-  <!-- Global Cohort + Quality / Quantity Tradeoff Toolbar -->
+  <!-- Global Cohort + Estimator Toolbar -->
   <div class="toolbar">
     <div class="tb-group">
       <span class="tb-label">Cohort</span>
@@ -1039,25 +1034,9 @@ function ciBarSVG(wp, lo, hi, minW = 35, maxW = 95, color = 'var(--c-all)', n = 
   </svg>`;
 }
 
-// --- Summary Tiles ---
+// --- Cohort meta count ---
 function renderSummaryTiles() {
-  const coh = curCohort();
-  document.getElementById('meta-games').textContent = coh.n_games.toLocaleString();
-  const m = coh.marginal;
-  const earlyAvg = (m[1].all.mean + m[2].all.mean + m[3].all.mean + m[4].all.mean + m[5].all.mean) / 5;
-  const b11 = m[10];
-  const worstH = coh.hole_impacts[0];
-  const bestH = coh.hole_impacts[11];
-
-  const tiles = [
-    { cls: 't-all', k: `Early berries (#2–#6) · ${coh.short}`, v: `+${earlyAvg.toFixed(1)} pp`, s: `peaks at +${b11.all.mean.toFixed(1)}±${(1.96*b11.all.se).toFixed(1)} pp on #11` },
-    { cls: 't-hard', k: 'Worst hole to leave open', v: `${singleHoleIcon(worstH.slot, 30, 32)} ${worstH.mean_empty_effect_pp.toFixed(1)}pp`, s: `95% CI [${worstH.ci_lo.toFixed(1)}, ${worstH.ci_hi.toFixed(1)}]` },
-    { cls: 't-mid', k: 'Best hole to leave open', v: `${singleHoleIcon(bestH.slot, 30, 32)} +${bestH.mean_empty_effect_pp.toFixed(1)}pp`, s: `95% CI [${fmtSigned(bestH.ci_lo,1)}, ${fmtSigned(bestH.ci_hi,1)}]` },
-    { cls: 't-easy', k: `${colHiveIcon(1, 'var(--c-hard)', 18, 20)} vs ${colHiveIcon(3, 'var(--c-easy)', 18, 20)} on #11`, v: `${fmtSigned(b11.c1.mean - b11.c3.mean, 1)} pp`, s: `+${b11.c1.mean.toFixed(1)} pp vs +${b11.c3.mean.toFixed(1)} pp` },
-  ];
-  document.getElementById('summary-tiles').innerHTML = tiles.map(t =>
-    `<div class="tile ${t.cls}"><span class="k">${t.k}</span><span class="v">${t.v}</span><span class="s">${t.s}</span></div>`
-  ).join('');
+  document.getElementById('meta-games').textContent = curCohort().n_games.toLocaleString();
 }
 
 // --- Chart 1: Marginal ΔWP with 95% CI Error Bars ---
