@@ -51,8 +51,8 @@ MAP_NAMES = ('map_day', 'map_night', 'map_dusk', 'map_twilight')
 COHORTS = ['all_qf', 'tournament', 'late_tourn']
 COHORT_META = {
     'all_qf': {
-        'label': 'All Quality-Filtered',
-        'short': 'All QF',
+        'label': 'Quality Filtered',
+        'short': 'Quality Filtered',
         'desc': 'All competitive quality-filtered Twilight games',
         'edge_min': 5,
         'pair_min': 30,

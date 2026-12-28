@@ -483,7 +483,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     <div class="tb-group">
       <span class="tb-label">Cohort</span>
       <div class="btn-row" id="cohort-btns">
-        <button class="btn btn-sm active" data-cohort="all_qf">All QF (34.9k)</button>
+        <button class="btn btn-sm active" data-cohort="all_qf">Quality Filtered (34.9k)</button>
         <button class="btn btn-sm" data-cohort="tournament">Tournament (1.8k)</button>
         <button class="btn btn-sm" data-cohort="late_tourn">Late Tournament Games (459)</button>
       </div>
