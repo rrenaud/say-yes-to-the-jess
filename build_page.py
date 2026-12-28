@@ -490,8 +490,8 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
 
   <h2>1. Marginal value per berry (1 → 11) &amp; Quality vs Quantity tradeoff</h2>
   <p class="sub">
-    Left: held-out <span title="CatBoost-60 (models/catboost_nl90_cv)" style="border-bottom:1px dotted var(--mut);cursor:help;">KQuity's preferred model*</span> <code>ΔWP</code> with 95% CI whiskers across <b id="meta-games">34,892</b> Twilight games.
-    Right: switch between cumulative win% and a <b>Quality vs Quantity scatter</b> showing how fewer berries in hard holes beats more berries in easy holes.
+    Top: held-out <span title="CatBoost-60 (models/catboost_nl90_cv)" style="border-bottom:1px dotted var(--mut);cursor:help;">KQuity's preferred model*</span> <code>ΔWP</code> with 95% CI whiskers across <b id="meta-games">34,892</b> Twilight games.
+    Below: <b>Cumulative Win% (0 → 11)</b> followed by the <b>Quality vs Quantity scatter (7 → 11)</b> showing how fewer berries in hard holes beats more berries in easy holes.
   </p>
 
   <div class="charts-stack">
