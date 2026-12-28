@@ -528,7 +528,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
 
   <h2>2. Good vs bad holes &amp; nested hole combos</h2>
   <p class="sub">
-    Each hole's win% impact when left empty (with 95% CI), followed by the nested hardest-hole tree (1 → 2 → 3 open holes) and 2-hole / 3-hole combo synergy tables.
+    Each hole's win% impact when left empty (with 95% CI), followed by the nested hardest-hole tree (1 → 2 → 3 open holes) and flat 2-hole / 3-hole rankings.
   </p>
 
   <div class="box">
@@ -547,7 +547,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
       <div class="btn-row" id="combo-sort-btns" style="display:none;">
         <button class="btn btn-sm active" data-csort="worst">Worst Win%</button>
         <button class="btn btn-sm" data-csort="best">Best Win%</button>
-        <button class="btn btn-sm" data-csort="synergy">Worst Synergy (traps)</button>
+        <button class="btn btn-sm" data-csort="freq">Most common</button>
       </div>
       <div class="btn-row" id="tree-ctrl-btns">
         <button class="btn btn-sm" id="btn-tree-expand-top">Expand top 3</button>
@@ -2117,24 +2117,28 @@ function renderComboTable() {
     return;
   }
 
-  // Flat pairs / triples synergy view
+  // Flat pairs / triples ranking (no synergy noise; uses empStats so Raw/Model-smoothed applies!)
   sortBtns.style.display = 'flex';
   treeBtns.style.display = 'none';
-  subEl.innerHTML = '<b>Synergy</b> = Actual Win% − Additive Expected Win% from each hole alone. Negative synergy means the combo is <b>worse than the sum of its parts</b>. Click any row to focus it in the graph.';
+  subEl.innerHTML = 'Ranked open-hole combinations filtered by the <code>Min typicality</code> slider. Hole effects are additive (split-half win% r ≈ 0.84; pairwise synergy is noise). Click any row to focus it in the hive &amp; graph.';
   thead.innerHTML = `<tr>
     <th>Open holes</th>
     <th class="left" style="width:180px;">Win% &amp; 95% Wilson CI</th>
     <th>Win%</th>
-    <th>Expected</th>
-    <th>Synergy</th>
+    <th>Model (sit.)</th>
+    <th>Adj</th>
     <th>n</th>
   </tr>`;
 
+  const sitKey = getSitKey();
   const src = state.comboView === 'pairs' ? coh.pairs_10 : coh.triples_9;
-  const filtered = src.filter(c => passesTypicality(c.mask));
-  if (state.comboSort === 'worst') filtered.sort((a, b) => a.win_pct - b.win_pct);
-  else if (state.comboSort === 'best') filtered.sort((a, b) => b.win_pct - a.win_pct);
-  else filtered.sort((a, b) => a.synergy_pp - b.synergy_pp);
+  const filtered = src
+    .filter(c => passesTypicality(c.mask))
+    .map(c => ({ mask: c.mask, e: empStats(c.mask), kq: kquityWP(c.mask, sitKey), adj: adjCount(c.mask) }))
+    .filter(r => r.e);
+  if (state.comboSort === 'worst') filtered.sort((a, b) => a.e.wp - b.e.wp);
+  else if (state.comboSort === 'best') filtered.sort((a, b) => b.e.wp - a.e.wp);
+  else filtered.sort((a, b) => b.e.n - a.e.n);
 
   const shown = filtered.slice(0, 15);
   if (!shown.length) {
@@ -2142,19 +2146,18 @@ function renderComboTable() {
     return;
   }
 
-  tbody.innerHTML = shown.map(c => {
-    const col = winColor(c.win_pct, 42, 88);
-    const synCls = c.synergy_pp <= -1.5 ? 'neg' : (c.synergy_pp >= 1.5 ? 'pos' : '');
-    const low = sampleTrust(c.n) === 'low';
-    const cls = `${c.mask === state.mask ? 'selected-row ' : ''}${low ? 'low-n-row' : ''}`.trim();
+  tbody.innerHTML = shown.map(r => {
+    const col = winColor(r.e.wp, 42, 88);
+    const low = sampleTrust(r.e.n) === 'low';
+    const cls = `${r.mask === state.mask ? 'selected-row ' : ''}${low ? 'low-n-row' : ''}`.trim();
     return `
-      <tr data-mask="${c.mask}" style="background:${col.bg};"${cls ? ` class="${cls}"` : ''}>
-        <td>${miniHiveSVG(c.mask, 44, 46, 2.7)}</td>
-        <td class="left">${ciBarSVG(c.win_pct, c.ci_lo, c.ci_hi, 38, 92, col.fg, c.n)}</td>
-        <td class="${low ? 'low-n-val' : ''}"><b>${c.win_pct.toFixed(1)}%</b></td>
-        <td>${c.expected_pct.toFixed(1)}%</td>
-        <td class="${synCls}">${fmtSigned(c.synergy_pp, 1)} pp</td>
-        <td>${c.n.toLocaleString()}${confBadgeHTML(c.n)}</td>
+      <tr data-mask="${r.mask}" style="background:${col.bg};"${cls ? ` class="${cls}"` : ''}>
+        <td>${miniHiveSVG(r.mask, 44, 46, 2.7)}</td>
+        <td class="left">${ciBarSVG(r.e.wp, r.e.lo, r.e.hi, 38, 92, col.fg, r.e.n)}</td>
+        <td class="${low ? 'low-n-val' : ''}"><b>${r.e.wp.toFixed(1)}%</b></td>
+        <td>${r.kq.toFixed(1)}%</td>
+        <td>${r.adj.toFixed(2)}</td>
+        <td>${r.e.n.toLocaleString()}${confBadgeHTML(r.e.n)}</td>
       </tr>`;
   }).join('');
 
