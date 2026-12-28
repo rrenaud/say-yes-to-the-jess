@@ -1378,17 +1378,26 @@ function renderCumChart() {
 
   const emp = curCohort().empirical_by_count;
   const curves = DATA.counterfactual.situations[getSitKey()].curves;
+  const allVals = emp.flatMap(e => [e.win_pct - 1.96 * e.se_pct, e.win_pct + 1.96 * e.se_pct]);
+  for (let k = 0; k <= 11; k++) {
+    allVals.push(curves[k][0], curves[k][curves[k].length - 1]);
+  }
+  const yMin = Math.max(0, Math.floor((Math.min(...allVals) - 3) / 10) * 10);
+  const yMax = Math.min(100, Math.ceil((Math.max(...allVals) + 3) / 10) * 10);
+  const ySpan = Math.max(10, yMax - yMin);
+
   const W = 920, H = 290;
   const ml = 46, mr = 24, mt = 18, mb = 36;
   const pw = W - ml - mr, ph = H - mt - mb;
   const xPos = k => ml + (pw / 11) * k;
-  const yPos = v => mt + ph * (1 - v / 100);
+  const yPos = v => mt + ph * (1 - (v - yMin) / ySpan);
 
   let out = [`<svg viewBox="0 0 ${W} ${H}">`];
-  for (const yt of [0, 25, 50, 75, 100]) {
+  const step = ySpan <= 50 ? 10 : 20;
+  for (let yt = yMin; yt <= yMax; yt += step) {
     const y = yPos(yt);
-    out.push(`<line x1="${ml}" x2="${W - mr}" y1="${y}" y2="${y}" class="${yt === 50 ? 'axis' : 'gridline'}"/>`);
-    out.push(`<text x="${ml - 6}" y="${y + 4}" text-anchor="end" class="tick">${yt}%</text>`);
+    out.push(`<line x1="${ml}" x2="${W - mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" class="${yt === 50 ? 'axis' : 'gridline'}"/>`);
+    out.push(`<text x="${ml - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="tick">${yt}%</text>`);
   }
   for (let k = 0; k <= 11; k++) out.push(`<text x="${xPos(k)}" y="${H - mb + 17}" text-anchor="middle" class="tick">${k}</text>`);
 
