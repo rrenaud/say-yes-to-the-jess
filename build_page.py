@@ -473,6 +473,11 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
     hole-combo tree, and focus-in-context neighborhood graph below to explore how individual holes reshape win probability.
   </p>
 
+  <div class="box" style="padding:11px 15px;font-size:13px;line-height:1.5;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 18px;">
+    <div><b style="color:var(--c-all);">Emp (Empirical Win%)</b> — actual win% of real Twilight games where a team reached that hive state (or berry count <i>k</i>), with 95% Wilson CI. Under <b>Model-smoothed</b>, small-<i>n</i> rates blend toward Model (40 virtual games).</div>
+    <div><b style="color:var(--c-hard);">Model (Model Win% / ΔWP)</b> — win% from <a id="model-star-top" href="#model-footnote" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--mut);cursor:help;">KQuity's preferred model*</a> using Twilight hole difficulty weights: either the instant before→after jump (<b>Model ΔWP</b>) on a fill, or the average model prediction on reaching <i>k</i> berries.</div>
+  </div>
+
   <!-- Global Cohort + Estimator Toolbar -->
   <div class="toolbar">
     <div class="tb-group">
@@ -557,8 +562,8 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
         <button class="btn btn-sm" data-cview="triples">Flat 3-hole triples (9 berries)</button>
       </div>
       <div class="btn-row" id="combo-sort-btns" style="display:none;">
-        <button class="btn btn-sm active" data-csort="worst">Worst Win%</button>
-        <button class="btn btn-sm" data-csort="best">Best Win%</button>
+        <button class="btn btn-sm active" data-csort="worst">Worst Emp</button>
+        <button class="btn btn-sm" data-csort="best">Best Emp</button>
         <button class="btn btn-sm" data-csort="freq">Most common</button>
       </div>
       <div class="btn-row" id="tree-ctrl-btns">
@@ -588,7 +593,7 @@ svg .axis-title { fill: var(--mut); font-size: 11px; }
 
   <h2 id="interactive-hive-explorer">3. Interactive Twilight hive explorer<a class="anchor-link" href="#interactive-hive-explorer">#</a></h2>
   <p class="sub">
-    Toggle any of the 12 holes directly to see empirical win% and KQuity's model win% and next-hole ΔWP. Synced with the neighborhood graph below.
+    Toggle any of the 12 holes directly to compare <b>Emp Win%</b> and <b>Model Win%</b> (plus <b>Model ΔWP</b> per open hole). Synced with the neighborhood graph below.
   </p>
 
   <div class="box explorer-grid" id="explorer">
@@ -1051,7 +1056,7 @@ function renderMarginalChart() {
     out.push(`<line x1="${ml}" x2="${W - mr}" y1="${y}" y2="${y}" class="${yt === 0 ? 'axis' : 'gridline'}"/>`);
     out.push(`<text x="${ml - 7}" y="${y + 4}" text-anchor="end" class="tick">+${yt}</text>`);
   }
-  out.push(`<text x="${ml - 30}" y="${mt + ph / 2}" text-anchor="middle" transform="rotate(-90 ${ml - 30} ${mt + ph / 2})" class="axis-title">Δ Win% (pp)</text>`);
+  out.push(`<text x="${ml - 30}" y="${mt + ph / 2}" text-anchor="middle" transform="rotate(-90 ${ml - 30} ${mt + ph / 2})" class="axis-title">Model ΔWP (pp)</text>`);
   out.push(`<text x="${ml + pw / 2}" y="${H - 4}" text-anchor="middle" class="axis-title">Berry number deposited</text>`);
   rows.forEach((r, i) => out.push(`<text x="${xPos(i)}" y="${H - mb + 17}" text-anchor="middle" class="tick">#${r.k}</text>`));
 
@@ -1092,7 +1097,7 @@ function renderMarginalChart() {
       const r = curCohort().marginal[Number(rect.dataset.ki)];
       showTip(ev, `
         <div class="tt-title">Berry #${r.k} going in (${r.all.n.toLocaleString()} fills)</div>
-        <div style="font-size:11px;color:var(--mut);margin-bottom:4px;">Win% gained by which column berry #${r.k} fills:</div>
+        <div style="font-size:11px;color:var(--mut);margin-bottom:4px;">Model ΔWP by which column berry #${r.k} fills:</div>
         <div class="tt-row"><span class="tt-k">Typical fill</span><b>+${r.all.mean.toFixed(2)} ± ${(1.96*r.all.se).toFixed(2)} pp</b></div>
         <div class="tt-row"><span class="tt-k">${colHiveIcon(1, 'var(--c-hard)', 18, 20)} Outer column</span><b>+${r.c1.mean.toFixed(2)} ± ${(1.96*r.c1.se).toFixed(2)} pp</b></div>
         <div class="tt-row"><span class="tt-k">${colHiveIcon(2, 'var(--c-mid)', 18, 20)} Middle column</span><b>+${r.c2.mean.toFixed(2)} ± ${(1.96*r.c2.se).toFixed(2)} pp</b></div>
@@ -1726,8 +1731,8 @@ function renderNeighborhoodGraph() {
           <div>${miniHiveSVG(nextM, 42, 44, 2.6, null, sIdx, filled ? -1 : 1)}</div>
           <div>
             <div class="tt-title">${filled ? 'Click to empty hole' : 'Click to fill hole'}</div>
-            <div class="tt-row"><span class="tt-k">KQuity ΔWP</span><b>${fmtSigned(dKq, 2)} pp</b></div>
-            <div class="tt-row"><span class="tt-k">New Emp Win%</span><b>${ne ? `${ne.wp.toFixed(1)}% (n=${ne.n.toLocaleString()})` : '—'}</b></div>
+            <div class="tt-row"><span class="tt-k">Model ΔWP</span><b>${fmtSigned(dKq, 2)} pp</b></div>
+            <div class="tt-row"><span class="tt-k">New ${empLabel()}</span><b>${ne ? `${ne.wp.toFixed(1)}% (n=${ne.n.toLocaleString()})` : '—'}</b></div>
             <div class="tt-row"><span class="tt-k">Hole weight</span><span>${WEIGHTS[sIdx].toFixed(2)}×</span></div>
           </div>
         </div>
@@ -1830,17 +1835,17 @@ function renderExplorerDetails() {
     empMain = `${emp.wp.toFixed(1)}%`;
     empSub = `95% CI [${emp.lo.toFixed(1)}, ${emp.hi.toFixed(1)}] · n=${emp.n.toLocaleString()}`;
     if (tr === 'low') {
-      confWarn = `<div class="conf-banner">⚠ <b>Very small sample (n=${emp.n}, ±${halfCi}%)</b> — high uncertainty; switch to <b>Model-smoothed</b> or lean on KQuity.</div>`;
+      confWarn = `<div class="conf-banner">⚠ <b>Very small sample (n=${emp.n}, ±${halfCi}%)</b> — high uncertainty; switch to <b>Model-smoothed</b> or lean on <b>Model Win%</b>.</div>`;
     } else if (tr === 'med') {
       confWarn = `<div class="conf-banner" style="opacity:0.85;">~ Modest sample (n=${emp.n}, ±${halfCi}% CI) — directional estimate.</div>`;
     }
   } else {
-    confWarn = `<div class="conf-banner">⚠ <b>Unobserved state (n=0)</b> — rely on KQuity estimate.</div>`;
+    confWarn = `<div class="conf-banner">⚠ <b>Unobserved state (n=0)</b> — rely on <b>Model Win%</b>.</div>`;
   }
 
   document.getElementById('readout-cards').innerHTML = `
     <div class="metric-card">
-      <div class="mk">${state.estMode === 'eb' ? 'Model-smoothed Win%' : 'Empirical Win%'}${emp ? confBadgeHTML(emp.n) : ''}</div>
+      <div class="mk">${empLabel()}${emp ? confBadgeHTML(emp.n) : ''}</div>
       <div class="mv${emp && sampleTrust(emp.n) === 'low' ? ' low-n-val' : ''}" style="color:var(--c-all)">${empMain}</div>
       <div class="ms">${empSub}</div>
       ${confWarn}
@@ -1848,7 +1853,7 @@ function renderExplorerDetails() {
     <div class="metric-card">
       <div class="mk">Model Win%</div>
       <div class="mv" style="color:var(--c-hard)">${kq.toFixed(1)}%</div>
-      <div class="ms">KQuity first-reach avg</div>
+      <div class="ms">Model first-reach avg</div>
     </div>
     <div class="metric-card">
       <div class="mk">Difficulty-adjusted berries</div>
@@ -1900,7 +1905,7 @@ function renderHoleForestPlot() {
     out.push(`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mt}" y2="${H - mb}" class="${xt === 0 ? 'axis' : 'gridline'}"/>`);
     out.push(`<text x="${x.toFixed(1)}" y="${H - mb + 15}" text-anchor="middle" class="tick">${xt > 0 ? '+' + xt : xt}</text>`);
   }
-  out.push(`<text x="${ml + pw / 2}" y="${H - 2}" text-anchor="middle" class="axis-title">Win% effect when hole is LEFT EMPTY (pp, 95% CI)</text>`);
+  out.push(`<text x="${ml + pw / 2}" y="${H - 2}" text-anchor="middle" class="axis-title">Emp Win% effect when hole is LEFT EMPTY (pp, 95% CI)</text>`);
 
   impacts.forEach((h, i) => {
     const y = yPos(i);
@@ -2213,13 +2218,14 @@ function renderClusterTable() {
 }
 
 function wireControls() {
-  const modelStar = document.getElementById('model-star');
-  if (modelStar) {
-    modelStar.addEventListener('mousemove', ev => {
-      showTip(ev, `<div class="tt-title">KQuity's preferred model: CatBoost-60</div><div>60-feature CatBoost (5-fold held-out <code>catboost_nl90_cv</code> for marginal ΔWP; full <code>catboost_nl90</code> for situation counterfactuals). Click to jump to footnote.</div>`);
+  ['model-star', 'model-star-top'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('mousemove', ev => {
+      showTip(ev, `<div class="tt-title">KQuity's preferred model: CatBoost-60</div><div>60-feature CatBoost (5-fold held-out <code>catboost_nl90_cv</code> for marginal ΔWP; full <code>catboost_nl90</code> for counterfactuals). Click to jump to footnote.</div>`);
     });
-    modelStar.addEventListener('mouseleave', hideTip);
-  }
+    el.addEventListener('mouseleave', hideTip);
+  });
 
   document.querySelectorAll('#cohort-btns button').forEach(b => {
     b.addEventListener('click', () => {
